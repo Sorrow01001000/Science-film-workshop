@@ -1007,7 +1007,7 @@
     <p id="ed"></p>
     <div id="rbox" class="rbox" hidden></div>
     <ul class="rc" id="rc"></ul>
-    <button class="btn" onclick="again()">العب من جديد / المجموعة اللي بعدها</button>
+
   </section>
 
   <script>
@@ -1423,7 +1423,6 @@
       Object.keys(lessonSet).forEach(k => { if (f[k] !== undefined) rows.push("<li>" + lessonSet[k] + "</li>") });
       const trail = S.history.map((x, i) => { const scene = LANG === "ar" ? SC[x.scene].t : EN.scenes[x.scene][0], choice = LANG === "ar" ? x.choice : EN.scenes[x.scene][2][SC[x.scene].o.findIndex(o => o[0] === x.choice)][0], consequence = LANG === "ar" ? x.consequence : EN.scenes[x.scene][2][SC[x.scene].o.findIndex(o => o[0] === x.choice)][1]; return "<li><b>" + (i + 1) + ". " + scene + "</b><br>" + choice + "<br><span style='color:var(--mut)'>" + consequence + "</span></li>" }).join("");
       $("rc").innerHTML = "<li><b>" + (LANG === "ar" ? "ماذا تعلّمنا من اختياراتك؟" : "What did your decisions teach us?") + "</b><br>" + (LANG === "ar" ? "ده ملخص أمني للي حصل في قصتك، مش تقييم إن كل اختيار كان صح أو غلط." : "This is a security debrief based on your story—not a pass or fail grade for any single choice.") + "</li>" + rows.join("") + "<li><b>" + (LANG === "ar" ? "سجل اختياراتك" : "Your decision history") + "</b></li>" + trail;
-      $("end").querySelector(".btn").textContent = LANG === "ar" ? "اللاعب التالي" : "Next player";
       renderResultBox();
       if (!S.saved) { S.saved = true; saveResult(); }
       show("end");
