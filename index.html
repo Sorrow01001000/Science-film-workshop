@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>أمّن البيت الذكي</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #141d2e;
+      --p2: #1b2740;
+      --line: #2a3856;
+      --txt: #e8eefc;
+      --mut: #93a3c4;
+      --green: #88cc14;
+      --red: #ff4d5e;
+      --amber: #ffb020;
+      color-scheme: dark;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--txt);
+      font-family: Tahoma, "Segoe UI", system-ui, Arial, sans-serif;
+      min-height: 100vh
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.25rem;
+      direction: ltr
+    }
+
+    .logo b {
+      color: var(--green)
+    }
+
+    .bar {
+      flex: 1;
+      min-width: 160px;
+      height: 14px;
+      background: var(--p2);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--line)
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--green);
+      transition: width .5s
+    }
+
+    .stat {
+      color: var(--mut)
+    }
+
+    .stat b {
+      color: var(--txt)
+    }
+
+    .stat.br b {
+      color: var(--red)
+    }
+
+    .hb {
+      font: inherit;
+      background: var(--p2);
+      color: var(--txt);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(320px, 44%) 1fr;
+      gap: 24px;
+      padding: 24px;
+      max-width: 1500px;
+      margin: 0 auto
+    }
+
+    @media(max-width:900px) {
+      main {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 22px
+    }
+
+    #house {
+      position: relative;
+      aspect-ratio: 4/3.3;
+      width: 100%;
+      direction: ltr
+    }
+
+    #house svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%
+    }
+
+    .n {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 21%;
+      text-align: center;
+      font-size: clamp(.75rem, 1.2vw, 1rem);
+      color: var(--mut)
+    }
+
+    .n .ic {
+      display: grid;
+      place-items: center;
+      margin: 0 auto 4px;
+      width: clamp(44px, 6.2vw, 78px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      font-size: clamp(1.4rem, 3vw, 2.4rem);
+      background: var(--p2);
+      border: 3px solid var(--line);
+      position: relative
+    }
+
+    .n.g .ic {
+      background: #18300f;
+      border-color: var(--green)
+    }
+
+    .n.s .ic {
+      background: #3a2c0c;
+      border-color: var(--amber)
+    }
+
+    .n.x .ic {
+      background: #35141b;
+      border-color: var(--red)
+    }
+
+    .n.g .ic::after,
+    .n.s .ic::after,
+    .n.x .ic::after {
+      position: absolute;
+      right: -8px;
+      bottom: -8px;
+      font-size: .5em
+    }
+
+    .n.g .ic::after {
+      content: "🛡️"
+    }
+
+    .n.s .ic::after {
+      content: "🔸"
+    }
+
+    .n.x .ic::after {
+      content: "💥"
+    }
+
+    .n.cur .ic {
+      outline: 4px solid var(--amber);
+      outline-offset: 3px
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 99px;
+      background: var(--p2);
+      color: var(--green);
+      margin-bottom: 14px
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 3.2rem);
+      margin: .2em 0
+    }
+
+    h2 {
+      font-size: clamp(1.4rem, 2.4vw, 2rem);
+      margin: .1em 0 .4em
+    }
+
+    .sc {
+      font-size: clamp(1.15rem, 2vw, 1.7rem);
+      line-height: 1.7;
+      margin: 0 0 20px
+    }
+
+    .opt {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      width: 100%;
+      text-align: start;
+      margin: 0 0 12px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--line);
+      background: var(--p2);
+      color: var(--txt);
+      font: inherit;
+      font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+      line-height: 1.5;
+      cursor: pointer
+    }
+
+    .opt:hover:not(:disabled) {
+      border-color: var(--green)
+    }
+
+    .opt:focus-visible,
+    .btn:focus-visible,
+    .hb:focus-visible {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px
+    }
+
+    .opt span {
+      flex: none;
+      width: 2.1em;
+      height: 2.1em;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--green);
+      font-weight: 700
+    }
+
+    .opt.t2 {
+      border-color: var(--green);
+      background: #16300f
+    }
+
+    .opt.t1 {
+      border-color: var(--amber);
+      background: #3a2c0c
+    }
+
+    .opt.t0 {
+      border-color: var(--red);
+      background: #35141b
+    }
+
+    .opt:disabled {
+      cursor: default
+    }
+
+    .btn {
+      font: inherit;
+      font-weight: 700;
+      font-size: clamp(1.1rem, 1.9vw, 1.45rem);
+      padding: 14px 28px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--green);
+      color: #10200a;
+      cursor: pointer
+    }
+
+    .fb {
+      margin-top: 6px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+      line-height: 1.7
+    }
+
+    .fb.story {
+      background: #1b2740;
+      border: 1px solid #526789
+    }
+
+    .fb p {
+      margin: 0 0 12px
+    }
+
+    .alert {
+      background: #35141b;
+      border: 1px solid var(--red);
+      color: #ffb3bb;
+      padding: 8px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-weight: 600
+    }
+
+    .shake {
+      animation: sh .4s
+    }
+
+    @keyframes sh {
+      25% {
+        transform: translateX(-8px)
+      }
+
+      75% {
+        transform: translateX(8px)
+      }
+    }
+
+    #start,
+    #end {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 24px;
+      text-align: center
+    }
+
+    #start p,
+    #end p {
+      font-size: clamp(1.15rem, 2vw, 1.55rem);
+      color: var(--mut);
+      line-height: 1.8
+    }
+
+    .lg {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 18px 0;
+      font-size: 1.1rem
+    }
+
+    ul.rc {
+      list-style: none;
+      padding: 0;
+      margin: 20px 0;
+      text-align: start;
+      display: grid;
+      gap: 10px
+    }
+
+    ul.rc li {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 1.1rem;
+      line-height: 1.6
+    }
+
+    .hint {
+      color: var(--mut);
+      margin-top: 16px
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      * {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+
+    /* Cinematic presentation layer */
+    :root {
+      --glow: rgba(136, 204, 20, .28);
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at 18% 8%, rgba(46, 79, 126, .22), transparent 42%),
+        radial-gradient(ellipse at 86% 78%, rgba(136, 204, 20, .08), transparent 38%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .025) 50%, transparent 65%);
+      transform: translateX(-100%);
+      animation: ambientSweep 12s ease-in-out infinite;
+    }
+
+    header,
+    main,
+    #start,
+    #end {
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      box-shadow: 0 8px 30px rgba(0, 0, 0, .18);
+      backdrop-filter: blur(12px);
+    }
+
+    .logo {
+      letter-spacing: .02em;
+      text-shadow: 0 0 18px rgba(136, 204, 20, .18);
+    }
+
+    .card {
+      box-shadow: 0 16px 45px rgba(0, 0, 0, .20);
+      transition: transform .45s ease, border-color .45s ease, box-shadow .45s ease;
+    }
+
+    #house {
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .18));
+    }
+
+    #house svg polygon,
+    #house svg rect {
+      transition: fill .7s ease, stroke .7s ease;
+    }
+
+    .n {
+      transition: transform .45s cubic-bezier(.2, .8, .2, 1), color .4s ease, opacity .4s ease;
+    }
+
+    .n .ic {
+      box-shadow: 0 0 0 rgba(136, 204, 20, 0);
+      transition: transform .35s ease, box-shadow .4s ease, background .4s ease, border-color .4s ease;
+      animation: deviceFloat 4.5s ease-in-out infinite;
+    }
+
+    .n:nth-of-type(2) .ic {
+      animation-delay: .3s
+    }
+
+    .n:nth-of-type(3) .ic {
+      animation-delay: .7s
+    }
+
+    .n:nth-of-type(4) .ic {
+      animation-delay: 1.1s
+    }
+
+    .n.cur .ic {
+      box-shadow: 0 0 24px rgba(255, 176, 32, .28);
+      transform: scale(1.09);
+    }
+
+    .n.g .ic {
+      box-shadow: 0 0 22px rgba(136, 204, 20, .22);
+    }
+
+    .n.s .ic {
+      box-shadow: 0 0 22px rgba(255, 176, 32, .18);
+    }
+
+    .n.x .ic {
+      box-shadow: 0 0 22px rgba(255, 77, 94, .24);
+      animation: deviceAlert 1.1s ease-in-out infinite;
+    }
+
+    .opt {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      transition: transform .22s ease, border-color .25s ease, background .25s ease, box-shadow .25s ease;
+    }
+
+    .opt::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: 0;
+      background: linear-gradient(110deg, transparent, rgba(255, 255, 255, .10), transparent);
+      transform: translateX(-120%);
+      transition: opacity .2s ease;
+    }
+
+    .opt:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.008);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, .2);
+    }
+
+    .opt:hover:not(:disabled)::before {
+      opacity: 1;
+      animation: choiceShimmer .8s ease;
+    }
+
+    .opt:active:not(:disabled) {
+      transform: scale(.985);
+    }
+
+    .opt.chosen {
+      animation: choiceImpact .55s ease both;
+      box-shadow: 0 0 0 3px rgba(136, 204, 20, .12), 0 12px 28px rgba(0, 0, 0, .25);
+    }
+
+    .opt.wrong-impact {
+      animation: choiceWarning .55s ease both;
+    }
+
+    .tag {
+      box-shadow: 0 0 18px rgba(136, 204, 20, .08);
+    }
+
+    .alert {
+      animation: alertPulse 2.1s ease-in-out infinite;
+    }
+
+    .fb {
+      animation: feedbackReveal .55s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    #task.scene-enter {
+      animation: sceneEnter .65s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    #start,
+    #end {
+      animation: fadeRise .8s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    #end.cinematic-end {
+      position: relative;
+      isolation: isolate;
+      padding-top: 34px;
+      padding-bottom: 42px;
+    }
+
+    #end.cinematic-end::before {
+      content: "";
+      position: absolute;
+      inset: 0 -20px;
+      z-index: -1;
+      border-radius: 28px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(136, 204, 20, .18), transparent 60%);
+      animation: endGlow 3s ease-in-out infinite alternate;
+    }
+
+    #end.cinematic-end h1 {
+      animation: titleReveal 1.1s cubic-bezier(.16, 1, .3, 1) both;
+      text-shadow: 0 0 28px rgba(136, 204, 20, .18);
+    }
+
+    #end.cinematic-end p {
+      animation: fadeRise .9s .2s both;
+    }
+
+    #end.cinematic-end .rc li {
+      animation: fadeRise .55s both;
+    }
+
+    #end.cinematic-end .rc li:nth-child(2) {
+      animation-delay: .12s
+    }
+
+    #end.cinematic-end .rc li:nth-child(3) {
+      animation-delay: .2s
+    }
+
+    #end.cinematic-end .rc li:nth-child(4) {
+      animation-delay: .28s
+    }
+
+    #cinematic-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(255, 255, 255, .28), rgba(136, 204, 20, .10) 35%, transparent 72%);
+    }
+
+    #cinematic-flash.play {
+      animation: cinematicFlash .7s ease-out both;
+    }
+
+    #cinematic-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 19;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: inset 0 0 0 0 rgba(0, 0, 0, 0);
+    }
+
+    #cinematic-vignette.play {
+      animation: vignetteIn .85s ease-out both;
+    }
+
+    @keyframes ambientSweep {
+
+      0%,
+      72% {
+        transform: translateX(-100%)
+      }
+
+      100% {
+        transform: translateX(100%)
+      }
+    }
+
+    @keyframes deviceFloat {
+
+      0%,
+      100% {
+        translate: 0 0
+      }
+
+      50% {
+        translate: 0 -5px
+      }
+    }
+
+    @keyframes deviceAlert {
+
+      0%,
+      100% {
+        transform: scale(1)
+      }
+
+      50% {
+        transform: scale(1.07);
+        box-shadow: 0 0 30px rgba(255, 77, 94, .45)
+      }
+    }
+
+    @keyframes choiceShimmer {
+      to {
+        transform: translateX(120%)
+      }
+    }
+
+    @keyframes choiceImpact {
+      0% {
+        transform: scale(1)
+      }
+
+      35% {
+        transform: scale(1.025)
+      }
+
+      100% {
+        transform: scale(1)
+      }
+    }
+
+    @keyframes choiceWarning {
+
+      20%,
+      60% {
+        transform: translateX(-4px)
+      }
+
+      40%,
+      80% {
+        transform: translateX(4px)
+      }
+    }
+
+    @keyframes alertPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 rgba(255, 77, 94, 0)
+      }
+
+      50% {
+        box-shadow: 0 0 22px rgba(255, 77, 94, .16)
+      }
+    }
+
+    @keyframes feedbackReveal {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(.985)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1)
+      }
+    }
+
+    @keyframes sceneEnter {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
+        filter: blur(5px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0)
+      }
+    }
+
+    @keyframes fadeRise {
+      from {
+        opacity: 0;
+        transform: translateY(18px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    @keyframes endGlow {
+      from {
+        opacity: .55;
+        transform: scale(.98)
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1.02)
+      }
+    }
+
+    @keyframes titleReveal {
+      0% {
+        opacity: 0;
+        transform: scale(.88);
+        filter: blur(12px);
+        letter-spacing: .08em
+      }
+
+      65% {
+        opacity: 1;
+        filter: blur(0)
+      }
+
+      100% {
+        transform: scale(1);
+        letter-spacing: normal
+      }
+    }
+
+    @keyframes cinematicFlash {
+      0% {
+        opacity: 0
+      }
+
+      18% {
+        opacity: 1
+      }
+
+      100% {
+        opacity: 0
+      }
+    }
+
+    @keyframes vignetteIn {
+      0% {
+        opacity: 0;
+        box-shadow: inset 0 0 0 0 rgba(0, 0, 0, 0)
+      }
+
+      100% {
+        opacity: 1;
+        box-shadow: inset 0 0 150px 35px rgba(0, 0, 0, .72)
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+
+      body::before,
+      .n .ic,
+      #end.cinematic-end::before {
+        animation: none !important;
+      }
+
+      #cinematic-flash.play,
+      #cinematic-vignette.play {
+        animation: none !important;
+      }
+    }
+
+
+    /* ---- Player form + result box (Supabase) ---- */
+    .pform {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 22px 0 8px
+    }
+
+    .pform label {
+      display: grid;
+      gap: 6px;
+      text-align: start;
+      color: var(--mut);
+      font-size: 1.05rem;
+      min-width: min(260px, 100%)
+    }
+
+    .pform input {
+      font: inherit;
+      font-size: 1.2rem;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--line);
+      background: var(--p2);
+      color: var(--txt)
+    }
+
+    .pform input:focus {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px;
+      border-color: var(--green)
+    }
+
+    .perr {
+      flex-basis: 100%;
+      color: #ffb3bb;
+      min-height: 1.4em;
+      font-weight: 600
+    }
+
+    #start .btn {
+      margin-top: 10px
+    }
+
+    .rbox {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 18px 0;
+      text-align: start
+    }
+
+    .score {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 1.2rem
+    }
+
+    .score .pct {
+      font-size: clamp(2.4rem, 6vw, 3.8rem);
+      font-weight: 800;
+      line-height: 1;
+      padding: 10px 20px;
+      border-radius: 14px;
+      background: var(--p2);
+      border: 2px solid var(--line)
+    }
+
+    .pct.hi {
+      color: var(--green);
+      border-color: var(--green)
+    }
+
+    .pct.mid {
+      color: var(--amber);
+      border-color: var(--amber)
+    }
+
+    .pct.lo {
+      color: var(--red);
+      border-color: var(--red)
+    }
+
+    .score small {
+      color: var(--mut);
+      font-size: 1rem
+    }
+
+    .rstat {
+      margin: 12px 0 0;
+      color: var(--mut);
+      font-size: 1.05rem
+    }
+
+    .rstat .btn {
+      font-size: 1rem;
+      padding: 8px 18px;
+      margin-inline-start: 10px
+    }
+
+    .board {
+      list-style: none;
+      margin: 14px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 6px
+    }
+
+    .board li {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: var(--p2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 14px
+    }
+
+    .board li.me {
+      border-color: var(--green);
+      background: #16300f
+    }
+
+    .board .rk {
+      flex: none;
+      width: 2.4em;
+      font-weight: 700;
+      color: var(--green)
+    }
+
+    .board .nm {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .board .gp {
+      color: var(--mut);
+      font-size: .95rem
+    }
+
+    .board .pc {
+      font-weight: 700
+    }
+
+    .rtitle {
+      margin: 16px 0 0;
+      font-weight: 700
+    }
+  </style>
+</head>
+
+<body>
+  <div id="cinematic-flash" aria-hidden="true"></div>
+  <div id="cinematic-vignette" aria-hidden="true"></div>
+  <header>
+    <div class="logo">Cyber<b>Kids</b></div>
+    <div class="bar"><i id="pb"></i></div>
+    <div class="stat">المواقف <b id="sc">0</b>/11</div>
+    <div class="stat br">اختيارات <b id="brn">0</b></div>
+    <button class="hb" id="lang" onclick="toggleLang()">English</button>
+    <button class="hb" id="fs" onclick="fs()"></button>
+  </header>
+
+  <section id="start">
+    <h1>🏠 أمّن البيت الذكي</h1>
+    <p>عيلة طه عايشة في بيت ذكي، لكن بدأت تظهر حاجات غريبة في أجهزته. كل اختيار هيفرق في اللي هيحصل بعد كده، ومفيش رجوع
+      في القرارات.</p>
+    <div class="lg"><span>كل اختيار بيفرق</span><span>فيه عواقب مش هتظهر غير بعدين</span><span>للقصة أكتر من
+        نهاية</span></div>
+    <p class="hint">ستساعد عائلة طه في فهم ما يحدث داخل منزلها الذكي. استمع إلى أفراد العائلة، افحص الأدلة، واتخذ
+      اختياراتك بعناية.</p>
+    <button class="btn" onclick="begin()">ابدأ المهمة</button>
+    <div class="hint">ملحوظة: دوس 1 أو 2 أو 3 عشان تختار، وEnter عشان تكمل القصة</div>
+  </section>
+
+  <main id="play" hidden aria-live="polite">
+    <div class="card">
+      <div id="house">
+        <svg viewBox="0 0 400 330">
+          <polygon points="20,140 200,22 380,140" fill="#1b2740" stroke="#2a3856" stroke-width="3" />
+          <rect x="45" y="140" width="310" height="175" fill="#141d2e" stroke="#2a3856" stroke-width="3" />
+          <rect x="170" y="258" width="60" height="57" fill="#0b1220" stroke="#2a3856" stroke-width="2" />
+        </svg>
+      </div>
+    </div>
+    <div class="card" id="task"></div>
+  </main>
+
+  <section id="end" hidden>
+    <h1 id="eh"></h1>
+    <p id="ed"></p>
+    <div id="rbox" class="rbox" hidden></div>
+    <ul class="rc" id="rc"></ul>
+    <button class="btn" onclick="again()">العب من جديد / المجموعة اللي بعدها</button>
+  </section>
+
+  <script>
+    const OR = ["c", "r", "l", "t", "w", "a", "b"];
+    const D = [["📷", "الكاميرا"], ["🧱", "الراوتر"], ["🔒", "قفل الباب"], ["📺", "التلفزيون"], ["📶", "الواي فاي"], ["📱", "تطبيق البيت"], ["💡", "الأجهزة الذكية"]];
+    const POS = [[80, 52], [22, 82], [78, 82], [20, 52], [50, 17], [50, 82], [50, 52]];
+
+    /*
+      Each choice changes the state of the house and may unlock a different
+      incident scene. The player receives story consequences only; evaluation
+      is saved for the final debrief.
+    */
+    const SC = {
+      c: {
+        i: "📷", t: "الكاميرا الذكية", s: "لما تفتح سجل الكاميرا، تلاقي محاولات دخول كتير من عناوين مش معروفة. والكاميرا لسه على إعدادات يوم ما اشتريتوها. هتعمل إيه؟", o: [
+          ["تراجع إعدادات الحساب وتغيّر بيانات الدخول الأول", "بعد شوية، محاولات الدخول الناجحة بتقف. بس تكتشف إن الكاميرا كانت متاحة على الإنترنت طول الوقت.", { credentials: 2, exposure: 0, visibility: 1 }],
+          ["تقفل الوصول للكاميرا من برّه البيت وتراجع الأجهزة المتصلة", "الكاميرا مش هتظهرلك على التطبيق وإنت برّه البيت، وبالتالي مش هتعرف تتابع المدخل وإنت بعيد.", { segmentation: 1, exposure: 0, visibility: 2 }],
+          ["تسيب الإعدادات زي ما هي دلوقتي وتتابع سجل النشاط يوم كمان", "المحاولات بتكمل طول الليل، ولما تصحى تلاقي تسجيل دخول مش فاكره.", { credentials: 0, exposure: 2, visibility: 1 }, "c2"]]
+      },
+      c2: {
+        i: "📷", t: "نشاط غير معتاد", s: "فيه جلسة مفتوحة مش عارفها. ومش واضح إذا كان صاحبها شاف بث الكاميرا ولا دخل للحساب بس. هتتصرف إزاي؟", o: [
+          ["تقفل كل الجلسات المفتوحة وتظبط الحساب من جهاز موثوق", "الجلسة الغريبة بتتقفل، والتطبيق بيطلب تسجيل الدخول من جديد.", { credentials: 2, exposure: 0, visibility: 1 }],
+          ["تفصل الكاميرا عن الشبكة لحد ما تفهم اللي حصل", "الاتصال بيقف فورًا، ولسه محتاج تراجع التسجيلات والإعدادات.", { segmentation: 1, exposure: 0, visibility: 2 }],
+          ["تمسح التطبيق من موبايلك وتنزّله تاني", "التطبيق بيرجع على موبايلك، لكن الجلسة المفتوحة على الكاميرا زي ما هي.", { credentials: 0, exposure: 2, visibility: 0 }]]
+      },
+      r: {
+        i: "🧱", t: "الراوتر", s: "توصلك رسالة من شركة الإنترنت عن تحديث للراوتر. ولما تفتح لوحة التحكم، تلاقي إعداد بيسمح بإدارة الراوتر عن بُعد، ومش فاكر إنك فعلته. هتعمل إيه؟", o: [
+          ["تراجع مين مسموح له يدير الراوتر، وبعدها تثبّت التحديث", "شكل لوحة الإدارة بيتغير بعد التحديث، وإعدادات الوصول بتبقى أوضح.", { router: 2, patching: 2, exposure: 0 }],
+          ["تثبّت التحديث دلوقتي وتراجع إعدادات الإدارة بعدين", "التحديث بيخلص والإنترنت بيرجع يشتغل، لكن إعداد الإدارة بيفضل زي ما هو.", { router: 1, patching: 2, exposure: 1 }],
+          ["تأجل التحديث عشان الإنترنت ما يفصلش والعيلة بتستخدمه", "الإنترنت بيفضل شغال من غير تغيير، وبيظهر تذكير جديد في لوحة التحكم.", { router: 0, patching: 0, exposure: 2 }, "r2"]]
+      },
+      r2: {
+        i: "🧱", t: "تنبيه من الراوتر", s: "بعد يومين، الراوتر بيسجل محاولة اتصال عن طريق الإدارة عن بُعد. مفيش دليل إنها نجحت. هتعمل إيه بعد كده؟", o: [
+          ["تخلي الإدارة متاحة للأجهزة الموثوقة بس وتراجع سجل الاتصالات", "محاولات الإدارة من مصادر مش معروفة بتختفي.", { router: 2, exposure: 0, visibility: 2 }],
+          ["تعمل إعادة تشغيل للراوتر وتراقب إذا كانت المحاولات هتتكرر", "الاتصال بيفصل لحظات وبعدين يرجع، لكن إعدادات الإدارة لسه زي ما هي.", { router: 0, exposure: 1, visibility: 1 }],
+          ["تغيّر اسم شبكة الواي فاي عشان مايبقاش سهل تتعرف", "اسم الشبكة بيتغير، لكن سجل الإدارة مبيتأثرش.", { router: 0, exposure: 2, visibility: 0 }]]
+      },
+      l: {
+        i: "🔒", t: "قفل الباب الذكي", s: "القفل بيعرض تحديث للبرنامج الداخلي، وفي نفس الوقت العيلة بتقولك إنه اتأخر مرتين في الاستجابة الأسبوع ده. هتعمل إيه؟", o: [
+          ["تراجع تفاصيل التحديث، وبعد ما تثبّته تجرّب القفل", "التحديث بيخلص، والقفل بيشتغل طبيعي في التجربة اللي بعدها.", { patching: 2, physical: 1, exposure: 0 }],
+          ["تتأكد إن فيه مفتاح احتياطي وطريقة تانية لدخول البيت قبل التحديث", "العيلة بتتأكد إن فيه طريقة بديلة للدخول، وبعدها بتبدأ التحديث.", { patching: 2, physical: 2, exposure: 0 }],
+          ["توقف التحديث التلقائي وتستنى لحد ما تفهم سبب التأخير", "القفل بيفضل على النسخة القديمة، والتأخير بيحصل من وقت للتاني.", { patching: 0, physical: 0, exposure: 2 }, "l2"]]
+      },
+      l2: {
+        i: "🔒", t: "القفل لا يستجيب", s: "في مساء ممطر، لا يستجب القفل من التطبيق. لا أحد متأكد إن كانت المشكلة من الشبكة أم من القفل نفسه. كيف تتصرف؟", o: [
+          ["تستخدم وسيلة الدخول الاحتياطية ثم تفحص سجل القفل", "تدخل العائلة بأمان، ويظهر في السجل أن الاتصال انقطع قبل المحاولة.", { physical: 2, visibility: 2, exposure: 0 }],
+          ["تطلب من أحد أفراد العائلة تجربة التطبيق من داخل المنزل", "تنجح المحاولة من داخل المنزل، لكن سبب الانقطاع ما زال غير واضح.", { physical: 1, visibility: 1, exposure: 1 }],
+          ["تعطّل القفل مؤقتًا وتترك الباب دون وسيلة تحقق بديلة", "يصبح الدخول أسهل مؤقتًا، لكن الباب لم يعد يستفيد من القفل الذكي.", { physical: 0, exposure: 2 }]]
+      },
+      t: {
+        i: "📺", t: "التلفزيون الذكي", s: "وإنتوا بتتفرجوا على التلفزيون، بتظهر نافذة بتطلب تسجيل الدخول بحساب البيت عشان تفعّل ميزة جديدة. شكلها كأنها من واجهة التلفزيون، بس إنتوا ما طلبتوش الميزة دي. هتعملوا إيه؟", o: [
+          ["تقفل النافذة وتدور على الميزة في إعدادات التلفزيون الرسمية", "مش بتلاقي الميزة في قائمة الإعدادات الرسمية، والنافذة بتختفي بعد ما تعيد تشغيل التلفزيون.", { phishing: 2, visibility: 2, exposure: 0 }],
+          ["تدور على اسم الميزة من موبايل تاني قبل ما تقرر", "بتلاقي كلام مختلف عنها، فبتقرر ما تدخلش أي بيانات على التلفزيون لحد ما تتأكد.", { phishing: 2, visibility: 1, exposure: 0 }],
+          ["تفتح صفحة التفاصيل عشان تعرف مين بعت الطلب", "بتفتح صفحة برّه واجهة التلفزيون وبتطلب بيانات حساب البيت.", { phishing: 0, exposure: 2, visibility: 1 }, "t2"]]
+      },
+      t2: {
+        i: "📺", t: "صفحة تسجيل دخول غريبة", s: "الصفحة تطلب بريد الحساب وكلمة المرور. شعارها مألوف، لكن عنوانها مختلف قليلًا عن العنوان الذي تستخدمه عادةً. ماذا تفعل؟", o: [
+          ["تغلقها وتفتح الموقع من التطبيق الرسمي المعروف", "تصل إلى حسابك من التطبيق المعتاد ولا تظهر أي رسالة تحذير.", { phishing: 2, credentials: 1, exposure: 0 }],
+          ["تلتقط صورة للصفحة وترسلها إلى شخص تثق به ليتحقق منها", "تتلقى تنبيهًا بأن الصفحة ليست ضمن خدمات الشركة.", { phishing: 2, visibility: 2, exposure: 0 }],
+          ["تستخدم بريدًا ثانويًا لتجربة تسجيل الدخول", "تقبل الصفحة البريد وتنتقل إلى طلب كلمة المرور.", { phishing: 0, exposure: 2, credentials: 0 }]]
+      },
+      w: {
+        i: "📶", t: "شبكة الواي فاي", s: "فيه ضيف بيطلب باسورد الواي فاي. تكتشف إن كل الأجهزة، حتى الكاميرات والتلفزيون وموبايلات العيلة، على نفس الشبكة. شايف إننا نرتبها إزاي؟", o: [
+          ["تعمل شبكة للضيوف وتسيب أجهزة البيت على الشبكة الأساسية", "موبايل الضيف بيتصل بشبكة لوحده، وأجهزة البيت بتفضل على شبكتها.", { segmentation: 2, exposure: 0 }],
+          ["تشارك كلمة المرور الحالية ثم تغيّرها بعد مغادرة الضيف", "يستطيع الضيف الاتصال فورًا، وستحتاج إلى تحديث كلمة المرور على الأجهزة لاحقًا.", { segmentation: 0, exposure: 1, credentials: 1 }],
+          ["تخصص شبكة منفصلة للأجهزة الذكية وتترك شبكة العائلة كما هي", "تنتقل الكاميرات والأجهزة المنزلية إلى شبكة أخرى، وتبقى أجهزة العائلة معًا.", { segmentation: 2, exposure: 0, visibility: 1 }],
+        ]
+      },
+      a: {
+        i: "📱", t: "تطبيق إدارة المنزل", s: "التطبيق بيبعتلك تنبيه إن إيميلك ظهر في تسريب بيانات من خدمة تانية. لحد دلوقتي مفيش علامة إن حد دخل على حساب البيت. هتقرر تعمل إيه؟", o: [
+          ["تغيّر كلمة السر وتراجع طرق استرجاع الحساب والجلسات المفتوحة", "التطبيق بيطلب تسجيل الدخول من جديد على الأجهزة المرتبطة بالحساب.", { credentials: 2, account: 2, exposure: 0 }],
+          ["تفعّل التحقق بخطوتين وتراجع الأجهزة اللي بتستخدم الحساب", "التطبيق بيضيف خطوة تأكيد كمان لما حد يحاول يدخل من جهاز مش معروف.", { account: 2, visibility: 2, exposure: 0 }],
+          ["تستنى تنبيه من التطبيق قبل ما تغيّر أي إعداد", "الحساب بيفضل شغال عادي، ومبيظهرش أي نشاط جديد في الساعات اللي بعدها.", { credentials: 0, account: 0, exposure: 2 }, "a2"]]
+      },
+      a2: {
+        i: "📱", t: "محاولة دخول للحساب", s: "بعد كام ساعة، بيوصلك كود تأكيد إنت ما طلبتوش. ده معناه إن فيه حد بيحاول يدخل الحساب، بس معهوش الكود. هتعمل إيه؟", o: [
+          ["ترفض الطلب وتغيّر كلمة السر من جهاز موثوق", "طلبات التأكيد بتقف بعد ما تحدّث بيانات الحساب.", { credentials: 2, account: 2, exposure: 0 }],
+          ["تراجع الأجهزة والجلسات وتقفل أي جلسة مش عارفها", "كل الأجهزة بتعمل تسجيل خروج، وبعدها بتربط موبايلك من جديد.", { account: 2, visibility: 2, exposure: 0 }],
+          ["تتجاهل الرسالة طالما محدش قدر يدخل الحساب", "محاولة الدخول دي بتفشل، لكن بتفضل متسجلة في السجل.", { account: 0, exposure: 1, visibility: 0 }]]
+      },
+      b: {
+        i: "💡", t: "الأجهزة الذكية", s: "عايزين تضيفوا لمبة وثلاجة Smart للبيت. واحدة بقالها فترة ماخدتش تحديث، والتانية التطبيق بتاعها بيطلب صلاحيات كتير. هتجهزوا البيت إزاي؟", o: [
+          ["تراجعوا موضوع التحديثات والصلاحيات قبل ما توصلوا أي جهاز", "بتأجلوا الجهاز اللي مش واضح إذا كان هياخد تحديثات ولا لأ، وبتقللوا صلاحيات التطبيق التاني.", { patching: 2, segmentation: 1, exposure: 0 }],
+          ["توصلوا الجهازين الأول وبعدين تراجعوا إعداداتهم من التطبيق", "الجهازين بيشتغلوا، وبعدها بتبدأوا تراجعوا الصلاحيات وإعدادات الشبكة.", { patching: 1, segmentation: 0, exposure: 1 }],
+          ["تحطوا الأجهزة الجديدة على شبكة منفصلة وتجربوا وظائفها", "الأجهزة بتشتغل على شبكة منفصلة عن أجهزة العيلة، بس بعض خصائص التحكم بتبقى محدودة.", { segmentation: 2, patching: 1, exposure: 0 }]]
+      }
+      , u: {
+        i: "🕵️", t: "الجهاز الغريب", s: "بتفتح قائمة الأجهزة المتصلة بالراوتر، وبتلاقي جهاز اسمه غريب. واضح إنه متصل من 3 أيام، بس محدش في البيت فاكر إنه ضافه. هتعمل إيه؟", o: [
+          ["تسأل العيلة إذا كان حد وصل جهاز جديد وتقارن الوقت بسجل الراوتر", "أختك بتفتكر إنها ادّت باسورد الشبكة لصاحبتها. بس لسه لازم تتأكد إن الجهاز ده هو جهازها فعلًا.", { visibility: 2, segmentation: 1, exposure: 0 }],
+          ["توقف اتصال الجهاز مؤقتًا وبعدين تحاول تعرف هو مين", "الجهاز بيفصل من الشبكة، وبعد شوية حد من العيلة بيسألك ليه التابلت بتاعه فصل.", { visibility: 1, segmentation: 1, exposure: 0 }],
+          ["تسيبه متصل عشان ما تفصلش جهاز ممكن يكون مهم", "الجهاز بيفضل متصل، وسجل الراوتر بيظهر اتصالات قصيرة في أوقات متأخرة.", { visibility: 0, exposure: 2 }, "u2"]]
+      },
+      u2: {
+        i: "🕵️", t: "من يملك هذا الجهاز؟", s: "بعد ما راجعتوا القائمة، محدش عرف الجهاز ده. وكمان اسمه بيتغير كل مرة يظهر فيها. هتعملوا إيه دلوقتي؟", o: [
+          ["تحفظ تفاصيل الاتصال وتمنع الجهاز من الاتصال لحد ما تتأكدوا منه", "الاتصال بيتمنع، وبتحتفظوا بمعلومات ممكن تساعدكم تفهموا اللي حصل.", { visibility: 2, segmentation: 2, exposure: 0 }],
+          ["تغيّر باسورد الواي فاي وتوصل الأجهزة المعروفة من جديد", "كل الأجهزة بتفصل، وبعدها أجهزة العيلة بترجع تتصل بالباسورد الجديد.", { credentials: 2, segmentation: 1, exposure: 0 }],
+          ["تغيّر اسم الشبكة بس وتتابع القائمة", "اسم الشبكة بيتغير، لكن الجهاز الغريب بيظهر في القائمة تاني.", { visibility: 0, exposure: 2 }]]
+      },
+      e: {
+        i: "📧", t: "رسالة إلى العائلة", s: "بتوصل رسالة على إيميل باباك فيها ملف اسمه «فاتورة الإنترنت». هو بيقول إنه ما طلبش فاتورة جديدة، بس اسم الشركة وشعارها مألوفين. هتتعاملوا معاها إزاي؟", o: [
+          ["تفتحوا موقع الشركة بنفسكم وتتأكدوا إذا فيه فاتورة جديدة", "مفيش فاتورة جديدة على الحساب، والرسالة واضح إنها مش من الشركة.", { phishing: 2, visibility: 2, exposure: 0 }],
+          ["تكلموا الشركة على رقم موجود في فاتورة قديمة", "خدمة العملاء بتأكد إن الرسالة مش منهم، وبتطلب منكم ما تفتحوش الملف المرفق.", { phishing: 2, visibility: 2, exposure: 0 }],
+          ["تفتحوا الملف على كمبيوتر العيلة عشان تعرفوا جواه إيه", "الملف بيفتح نافذة بتطلب تفعيل محتوى إضافي قبل ما تعرض الفاتورة.", { phishing: 0, exposure: 2 }, "e2"]]
+      },
+      e2: {
+        i: "📧", t: "الملف يطلب صلاحية", s: "يطلب الملف تفعيل محتوى أو تثبيت إضافة لعرض الفاتورة. لم يكن ذلك مطلوبًا في الفواتير السابقة. ماذا تفعل؟", o: [
+          ["تغلق الملف وتفحص الجهاز باستخدام أداة الحماية المثبتة", "تُغلق النافذة، ويبدأ فحص الجهاز بحثًا عن أي تغيير غير معتاد.", { phishing: 2, visibility: 2, exposure: 0 }],
+          ["تفصل الجهاز عن الشبكة وتطلب مساعدة مختص", "يتوقف اتصال الجهاز بالإنترنت إلى أن يتم فحصه.", { segmentation: 1, visibility: 2, exposure: 0 }],
+          ["توافق على التفعيل لترى الفاتورة", "يبدأ الملف بتنفيذ نشاط غير متوقع، ويظهر تنبيه من برنامج الحماية.", { phishing: 0, exposure: 3 }]]
+      },
+      d: {
+        i: "💻", t: "الملفات التي لا تفتح", s: "يخبرك أخوك أن ملفات مشروعه لم تعد تفتح، وظهرت أسماء غريبة بجانبها. على الشاشة رسالة تطلب دفع مبلغ لاستعادتها. ما أول خطوة؟", o: [
+          ["تفصل الجهاز عن الشبكة وتتركه يعمل لحفظ الأدلة", "ينقطع اتصال الجهاز ببقية المنزل، وتبقى الرسالة ظاهرة على الشاشة.", { segmentation: 2, visibility: 2, exposure: 0 }],
+          ["تتواصل مع شخص مختص وتتحقق من وجود نسخة احتياطية منفصلة", "تكتشف العائلة قرصًا احتياطيًا لم يكن متصلًا بالجهاز وقت الحادث.", { visibility: 2, patching: 1, exposure: 0 }],
+          ["تدفع المبلغ بسرعة حتى تعود الملفات", "تظهر رسالة جديدة تطلب مبلغًا إضافيًا، ولا يوجد ضمان لاستعادة الملفات.", { exposure: 3, visibility: 0 }, "d2"]]
+      },
+      d2: {
+        i: "💻", t: "طلب دفع ثانٍ", s: "بعد الدفع، يطلب المهاجم مبلغًا آخر. لا تزال الملفات غير متاحة. كيف تتصرف العائلة؟", o: [
+          ["توقف أي تحويلات إضافية وتبدأ خطة الاستعادة", "تتوقف المدفوعات، ويبدأ فحص الأجهزة والنسخ الاحتياطية.", { visibility: 2, segmentation: 1, exposure: 1 }],
+          ["تفصل الجهاز وتطلب مساعدة مختص في الاستجابة للحادث", "يتم عزل الجهاز ويبدأ المختص بتحديد نطاق الضرر.", { segmentation: 2, visibility: 2, exposure: 0 }],
+          ["تجرّب أدوات عشوائية من الإنترنت لفك التشفير", "تظهر أدوات غير موثوقة تطلب صلاحيات واسعة على الجهاز.", { exposure: 2, visibility: 0 }]]
+      },
+      q: {
+        i: "📹", t: "التسجيل المفقود", s: "تريد العائلة مراجعة تسجيل من الكاميرا، لكن الفترة المطلوبة غير موجودة في السجل. مساحة التخزين ممتلئة، وهناك جلسة دخول لم تتعرف عليها سابقًا. ما الذي تفحصه أولًا؟", o: [
+          ["تراجع سجل الحساب وإعدادات التخزين قبل تغيير أي شيء", "تكتشف أن إعداد الاحتفاظ بالتسجيلات تغير قبل يومين.", { visibility: 2, credentials: 1, exposure: 0 }],
+          ["تحفظ التسجيلات المتاحة وتفحص نشاط الحساب من جهاز موثوق", "تحتفظ العائلة بما تبقى من التسجيلات وتراجع الجلسات النشطة.", { visibility: 2, account: 1, exposure: 0 }],
+          ["تعيد ضبط الكاميرا إلى إعدادات المصنع فورًا", "تختفي إعدادات الجهاز الحالية، ويصبح من الأصعب معرفة ما تغير.", { visibility: 0, exposure: 1 }, "q2"]]
+      },
+      q2: {
+        i: "📹", t: "بعد إعادة الضبط", s: "عادت الكاميرا للعمل، لكن التسجيلات القديمة لم تعد متاحة. لا تعرف العائلة إن كان السبب مساحة التخزين أم دخولًا غير مصرح به. ماذا تفعل؟", o: [
+          ["تؤمّن الحساب أولًا ثم تضبط التخزين والاحتفاظ بالتسجيلات", "تُراجع العائلة إعدادات الحساب والتخزين قبل إعادة تشغيل التسجيل.", { account: 2, visibility: 2, exposure: 0 }],
+          ["تطلب من الشركة مراجعة سجل الخدمة إن كان متاحًا", "تتلقى العائلة معلومات إضافية عن وقت تغيير إعدادات التخزين.", { visibility: 2, exposure: 0 }],
+          ["تترك الإعدادات كما هي ما دامت الكاميرا تعمل", "تعود الكاميرا للبث المباشر، لكن سبب فقد التسجيلات يظل مجهولًا.", { visibility: 0, exposure: 1 }]]
+      }
+
+    };
+
+
+    const EN = {
+      devices: ["Camera", "Router", "Smart Lock", "TV", "Wi-Fi", "Home App", "Smart Devices"],
+      scenes: {
+        c: ["Smart Camera", "In the camera log, you notice repeated login attempts from unfamiliar addresses. The camera is still using the settings it had on the day it was purchased. What do you do?", [
+          ["Review the account settings and change the login details first", "A few minutes later, successful login attempts stop. You realize the camera had been accessible from the internet the whole time."],
+          ["Disable access to the camera from outside the home and inspect connected devices", "The camera disappears from the app when you are away. You will no longer be able to check the entrance remotely."],
+          ["Leave the settings as they are for now and monitor the activity log for another day", "The attempts continue overnight. In the morning, you find a login you do not recognize."]]],
+        c2: ["Unusual Activity", "There is an active session you do not recognize. You do not know whether its owner watched the camera feed or simply signed in. How do you handle it?", [
+          ["End all active sessions and reset the account from a trusted device", "The unfamiliar session ends, and the app asks everyone to sign in again."],
+          ["Disconnect the camera from the network until you understand what happened", "The connection stops immediately. The recordings and settings still need to be reviewed."],
+          ["Delete the app from your phone and reinstall it", "The app returns to your phone, but the session on the camera remains active."]]],
+        r: ["Router", "Your internet provider sends a message about a router update. In the control panel, you also notice a setting that allows remote administration. You do not remember enabling it. What do you do?", [
+          ["Check who can administer the router, then install the update after saving the settings", "The administration interface changes after the update, and the access options become clearer."],
+          ["Install the update now and review the administration settings later", "The update finishes and the internet comes back. The administration setting remains unchanged."],
+          ["Postpone the update so the family is not disconnected while using the internet", "The connection continues without changes. Another reminder appears in the control panel."]]],
+        r2: ["Router Alert", "Two days later, the router logs an attempt to connect through remote administration. There is no evidence that it succeeded. What do you do next?", [
+          ["Restrict administration to trusted devices and review the connection log", "Attempts from unfamiliar sources no longer appear."],
+          ["Restart the router and watch to see whether the attempts happen again", "The connection drops briefly and returns. The administration settings have not changed."],
+          ["Change the Wi-Fi network name so it is harder to find", "The network name changes, but the administration log is unaffected."]]],
+        l: ["Smart Door Lock", "The lock offers a firmware update. At the same time, the family tells you it responded slowly twice this week. What do you do?", [
+          ["Review the update notes, install it, then test the lock", "The update completes, and the lock responds normally in the next test."],
+          ["Make sure there is a spare key and an alternative entry plan before updating", "The family has a backup way to get inside, and then you begin the update."],
+          ["Disable automatic updates and wait until you understand the delays", "The lock stays on its current version. The delays continue occasionally."]]],
+        l2: ["The Lock Stops Responding", "On a rainy evening, the lock does not respond through the app. No one is sure whether the problem is the network or the lock itself. What do you do?", [
+          ["Use the backup entry method and check the lock locally", "The family gets inside safely. You can inspect the lock without rushing."],
+          ["Check the network and power status before trying the app again", "The network appears stable, but the lock still needs a local check."],
+          ["Keep retrying the app until the lock responds", "The app sends several requests, but the lock does not respond."]]],
+        t: ["Smart TV", "While watching a show, a window appears asking you to sign in with the home account to enable a new feature. It looks like part of the TV interface, but you did not request this feature. What do you do?", [
+          ["Close the window and check the feature through the TV settings", "You cannot find the feature in the official settings menu."],
+          ["Check the TV's update and notification history", "A recent update added a notification you do not recognize."],
+          ["Sign in so the family can keep watching without interruption", "The page accepts the details, but the TV behaves no differently."]]],
+        t2: ["An Unfamiliar Sign-in Page", "The page asks for the account email and password. Its logo looks familiar, but its address is slightly different from the one you usually use. What do you do?", [
+          ["Exit and open the service from its official app", "The official app has no request to sign in again."],
+          ["Compare the address with the provider's known website", "You notice a small spelling difference in the address."],
+          ["Enter the details and change the password if anything seems wrong", "A sign-in notification arrives from a location the family does not recognize."]]],
+        w: ["Wi-Fi Network", "A guest asks for the Wi-Fi password. You discover that every device—including cameras, the TV, and family devices—uses the same network. What setup would you prefer?", [
+          ["Create a guest network for visitors", "The guest can connect without joining the network used by the family's devices."],
+          ["Keep one network but review the devices connected to it", "You identify several old devices that no one uses anymore."],
+          ["Share the current password so the guest can connect right away", "The guest connects. The same network still contains all the home's devices."]]],
+        a: ["Home Management App", "The app sends a message saying your email appeared in a data leak from another service. There is no sign that anyone has accessed the home account so far. What do you decide?", [
+          ["Change the password to a unique one and enable two-step verification", "The account now requires an additional verification step on new sign-ins."],
+          ["Review active sessions and recovery options", "You find an old device that is still signed in."],
+          ["Wait for an alert from the home app before changing anything", "No alert appears, but the leaked email and password may still be tried elsewhere."]]],
+        a2: ["Account Login Attempt", "Hours later, you receive a verification code you did not request. Someone is trying to sign in, but they do not have the code. What do you do?", [
+          ["Do not share the code, then change the password from the official app", "The password changes, and the attempted sign-in is blocked."],
+          ["Review account sessions and remove devices you do not recognize", "An old session is removed, and the remaining devices are familiar."],
+          ["Ignore the message because the code was not shared", "The attempt may have failed, but the account still needs a review."]]],
+        b: ["Smart Devices", "You want to add a smart bulb and a smart refrigerator. One has not received an update in a while, while the other requests many permissions in its app. How do you prepare the home?", [
+          ["Postpone the device with unclear update support and reduce the other app's permissions", "You delay adding the device whose update policy is unclear, and limit the other app's access."],
+          ["Connect both devices first, then review their settings in the app", "Both devices work, and you begin reviewing permissions and network options."],
+          ["Place the new devices on a separate network and test their features", "The devices work on a network separate from the family's devices, with some control limitations."]]],
+        u: ["Unknown Device", "You open the router's connected-device list and find a device with an unfamiliar name. It has been connected for three days, but no one at home remembers adding it. What do you do?", [
+          ["Ask the family about new devices and compare their timing with the router log", "Your sister remembers sharing the Wi-Fi password with a friend. You still need to verify the device itself."],
+          ["Temporarily block the device, then identify it", "The device disconnects. Soon, a family member asks why their tablet stopped working."],
+          ["Leave it connected so you do not disconnect something important", "The device stays connected. The router log shows short connections late at night."]]],
+        u2: ["Who Owns This Device?", "After reviewing the list, no one recognizes the device. Its name also changes between appearances. What do you do now?", [
+          ["Save the connection details and block the device until it is identified", "The connection is blocked, and you keep information that may help explain what happened."],
+          ["Change the Wi-Fi password and reconnect known devices", "Every device disconnects, then the family's devices return with the new password."],
+          ["Change only the network name and monitor the list", "The name changes, but the unfamiliar device appears again."]]],
+        e: ["A Message for the Family", "An email arrives in your father's inbox with a file titled “Internet Bill.” He says he did not request a new bill, but the company name and logo look familiar. How do you handle it?", [
+          ["Open the company's website manually and check whether a bill is due", "There is no new bill in the account, and the email does not appear to be from the company."],
+          ["Contact the company using a number from an older bill", "Support confirms that the email was not sent by them and advises you not to open the attachment."],
+          ["Open the file on the family computer to see what it contains", "The file opens a window asking you to enable extra content before showing the bill."]]],
+        e2: ["The File Requests Permission", "The file asks you to enable content or install an add-on to view the bill. Previous bills never required this. What do you do?", [
+          ["Close the file and scan the computer with the installed security tool", "The window closes, and a scan begins to look for unusual changes."],
+          ["Disconnect the computer from the network and ask a specialist for help", "The computer loses its internet connection until it can be checked."],
+          ["Allow the content so you can view the bill", "The file begins unexpected activity, and the security software displays an alert."]]],
+        d: ["Files That Will Not Open", "Your brother says his project files will no longer open, and strange extensions have appeared beside their names. A message on the screen demands payment to restore them. What is the first step?", [
+          ["Disconnect the computer from the network and preserve the evidence", "The computer is separated from the rest of the home network, and the message remains on screen."],
+          ["Contact a specialist and check whether there is a separate backup", "The family finds a backup drive that was not connected to the computer during the incident."],
+          ["Pay quickly so the files can be restored", "A new message asks for more money, with no guarantee that the files will be recovered."]]],
+        d2: ["A Second Payment Demand", "After the payment, the attacker asks for more money. The files are still unavailable. How does the family respond?", [
+          ["Stop any further payments and begin the recovery plan", "Payments stop, and the family begins checking devices and backups."],
+          ["Disconnect the computer and ask an incident-response specialist for help", "The computer is isolated, and a specialist begins identifying the scope of the damage."],
+          ["Try random tools from the internet to decrypt the files", "Untrusted tools appear, asking for broad permissions on the computer."]]],
+        q: ["Missing Recording", "The family wants to review a camera recording, but the requested period is missing. Storage is full, and there is a login session you did not recognize earlier. What do you check first?", [
+          ["Review the account log and storage settings before changing anything", "You discover that the recording-retention setting changed two days ago."],
+          ["Save the available recordings and review account activity from a trusted device", "The family preserves what remains and reviews active sessions."],
+          ["Immediately reset the camera to factory settings", "The current device settings disappear, making it harder to determine what changed."]]],
+        q2: ["After the Reset", "The camera works again, but the old recordings are unavailable. The family does not know whether storage or unauthorized access caused the problem. What do you do?", [
+          ["Secure the account first, then configure storage and retention", "The family reviews account and storage settings before restarting recording."],
+          ["Ask the provider to review the service log, if available", "The family receives more information about when the storage settings changed."],
+          ["Leave the settings as they are as long as the camera works", "The live feed returns, but the reason the recordings disappeared remains unknown."]]]
+      },
+      lessons: {
+        credentials: "Login credentials: Default or reused passwords make accounts easier to guess. Use a long, unique password and change any credentials suspected of being exposed.",
+        router: "Router security: Review the administrator password, keep firmware updated, and restrict remote administration to trusted devices.",
+        patching: "Updates: Firmware and app updates fix known vulnerabilities. Plan updates while making sure sensitive devices have a safe fallback.",
+        phishing: "Phishing: Do not trust a message because its logo or layout looks familiar. Verify requests through the official app or a known website.",
+        segmentation: "Network segmentation: A guest or separate smart-device network makes it harder for an attacker to move from a weak device to family devices.",
+        account: "Account protection: Enable two-step verification and review active sessions, devices, and recovery methods.",
+        physical: "Physical safety: Devices such as smart locks need a safe backup plan if the network or app stops working.",
+        visibility: "Monitoring: Review login history and alerts, but remember that monitoring does not replace fixing vulnerabilities."
+      }
+    };
+    let LANG = "ar";
+
+    /* ============ SUPABASE SETTINGS — paste your own values here ============ */
+    const SUPABASE_URL = "https://xbqcyxtkhzjsovygohbg.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_KwlbGcYIF_o2q3N2ALgSAw__NjwynYE";
+    /* ======================================================================== */
+    const DB_READY = !SUPABASE_URL.includes("YOUR-PROJECT") && !SUPABASE_KEY.includes("YOUR-ANON");
+    const DB_HEADERS = { apikey: SUPABASE_KEY };
+
+    const PLAYER = { name: "", group: "" };
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    function playerForm() {
+      const ar = LANG === "ar";
+      return '<div class="pform">'
+        + '<label>' + (ar ? 'اسمك' : 'Your name') + '<input id="pname" maxlength="40" autocomplete="off" value="' + esc(PLAYER.name) + '" oninput="PLAYER.name=this.value"></label>'
+        + '<label>' + (ar ? 'مجموعتك' : 'Your group') + '<input id="pgroup" maxlength="40" autocomplete="off" value="' + esc(PLAYER.group) + '" oninput="PLAYER.group=this.value"></label>'
+        + '<div class="perr" id="perr" role="alert"></div></div>';
+    }
+    function begin() {
+      const n = PLAYER.name.trim(), g = PLAYER.group.trim();
+      if (!n || !g) {
+        $("perr").textContent = LANG === "ar" ? "اكتب اسمك ومجموعتك الأول" : "Please enter your name and group first";
+        (!n ? $("pname") : $("pgroup")).focus();
+        return;
+      }
+      PLAYER.name = n; PLAYER.group = g;
+      start();
+    }
+    function again() { PLAYER.name = ""; show("start"); renderStart(); }   // keeps the group for the next kid
+
+    /* ---- Decision score: 100% = the strongest option in every scene, 0% = the weakest ---- */
+    function optScore(e) {
+      const defense = (e.credentials || 0) + (e.router || 0) + (e.patching || 0) + (e.segmentation || 0) + (e.account || 0) + (e.phishing || 0) + (e.physical || 0);
+      return defense + 0.5 * (e.visibility || 0) - (e.exposure || 0);
+    }
+    function decisionPct() {
+      let got = 0;
+      S.history.forEach(h => {
+        const opts = SC[h.scene].o, scores = opts.map(o => optScore(o[2]));
+        const lo = Math.min(...scores), hi = Math.max(...scores);
+        const mine = optScore(opts.find(o => o[0] === h.choice)[2]);
+        got += hi > lo ? (mine - lo) / (hi - lo) : 1;
+      });
+      return S.history.length ? Math.round(got / S.history.length * 1000) / 10 : 0;
+    }
+
+    /* ---- Save to Supabase + show leaderboard ---- */
+    async function saveResult() {
+      const run = S, pct = decisionPct();
+      const set = patch => { run.result = Object.assign({}, run.result, patch); if (S === run) renderResultBox(); };
+      run.result = { state: "saving", pct, board: null };
+      renderResultBox();
+      if (!DB_READY) { set({ state: "noconfig" }); return; }
+      try {
+        const r = await fetch(SUPABASE_URL + "/rest/v1/results", {
+          method: "POST",
+          headers: Object.assign({ "Content-Type": "application/json", "Prefer": "return=minimal" }, DB_HEADERS),
+          body: JSON.stringify({ player_name: PLAYER.name, group_name: PLAYER.group, percentage: pct, decisions_count: run.history.length })
+        });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        set({ state: "saved" });
+        const b = await fetch(SUPABASE_URL + "/rest/v1/leaderboard?select=rank,player_name,group_name,percentage&order=rank.asc,player_name.asc&limit=1000", { headers: DB_HEADERS });
+        if (b.ok) set({ board: await b.json() });
+      } catch (err) {
+        console.error(err);
+        set({ state: "error" });
+      }
+    }
+    function retrySave() { saveResult(); }
+    function renderResultBox() {
+      const box = $("rbox"), R = S && S.result, ar = LANG === "ar";
+      if (!R) { box.hidden = true; return; }
+      box.hidden = false;
+      const cls = R.pct >= 80 ? "hi" : R.pct >= 50 ? "mid" : "lo";
+      let h = '<div class="score"><div class="pct ' + cls + '">' + R.pct + '%</div><div>' + (ar ? "نتيجة قراراتك" : "Your decision score") + '<br><small>' + esc(PLAYER.name) + ' · ' + esc(PLAYER.group) + '</small></div></div>';
+      const msg = {
+        saving: ar ? "⏳ جاري حفظ النتيجة..." : "⏳ Saving your score...",
+        saved: ar ? "✅ تم حفظ النتيجة" : "✅ Score saved",
+        error: ar ? "⚠️ ماقدرناش نحفظ النتيجة. اتأكد من الإنترنت وجرّب تاني." : "⚠️ Could not save your score. Check the internet and try again.",
+        noconfig: ar ? "⚠️ قاعدة البيانات لسه مش متوصلة (لازم تحط بيانات Supabase في الملف)." : "⚠️ Database not connected yet (add your Supabase details in the file)."
+      }[R.state];
+      h += '<div class="rstat">' + msg + (R.state === "error" ? '<button class="btn" onclick="retrySave()">' + (ar ? "حاول تاني" : "Try again") + '</button>' : '') + '</div>';
+      if (R.board && R.board.length) {
+        const mine = R.board.findIndex(x => x.player_name.trim().toLowerCase() === PLAYER.name.trim().toLowerCase() && x.group_name.trim().toLowerCase() === PLAYER.group.trim().toLowerCase());
+        h += '<div class="rtitle">' + (ar ? "🏆 ترتيب الأفضل قرارات" : "🏆 Best decision-makers")
+          + (mine >= 0 ? ' — ' + (ar ? "ترتيبك: " : "your rank: ") + '#' + R.board[mine].rank + (ar ? " من " : " of ") + R.board.length : '') + '</div><ol class="board">';
+        R.board.slice(0, 10).forEach((x, i) => {
+          h += '<li' + (i === mine ? ' class="me"' : '') + '><span class="rk">' + (x.rank <= 3 ? ["🥇", "🥈", "🥉"][x.rank - 1] : "#" + x.rank) + '</span><span class="nm">' + esc(x.player_name) + ' <span class="gp">· ' + esc(x.group_name) + '</span></span><span class="pc">' + x.percentage + '%</span></li>';
+        });
+        h += '</ol>';
+      }
+      box.innerHTML = h;
+    }
+
+    function toggleLang() { LANG = LANG === "ar" ? "en" : "ar"; document.documentElement.lang = LANG; document.title = LANG === "ar" ? "أمّن البيت الذكي" : "Secure the Smart Home"; document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr"; document.body.dir = LANG === "ar" ? "rtl" : "ltr"; $('lang').textContent = LANG === "ar" ? "English" : "العربية"; if (scr === "start") renderStart(); else if (scr === "play") render(); else if (scr === "end") end(); }
+    function renderStart() {
+      $('start').innerHTML = LANG === "ar" ? `<h1>🏠 أمّن البيت الذكي</h1><p>عيلة طه عايشة في بيت ذكي، لكن بدأت تظهر حاجات غريبة في أجهزته. كل اختيار هيفرق في اللي هيحصل بعد كده، ومفيش رجوع في القرارات.</p><div class="lg"><span>كل اختيار بيفرق</span><span>فيه عواقب مش هتظهر غير بعدين</span><span>للقصة أكتر من نهاية</span></div><p class="hint">ستساعد عائلة طه في فهم ما يحدث داخل منزلها الذكي. استمع إلى أفراد العائلة، افحص الأدلة، واتخذ اختياراتك بعناية.</p>${playerForm()}<button class="btn" onclick="begin()">ابدأ المهمة</button><div class="hint">ملحوظة: دوس 1 أو 2 أو 3 عشان تختار، وEnter عشان تكمل القصة</div>` : `<h1>🏠 Secure the Smart Home</h1><p>The Taha family lives in a smart home, but strange signs are beginning to appear across its devices. Every decision changes what happens next, and there is no going back.</p><div class="lg"><span>Every decision leaves a mark</span><span>Some consequences appear later</span><span>Multiple endings</span></div><p class="hint">Help the Taha family understand what is happening inside their smart home. Listen to the family, examine the evidence, and choose carefully.</p>${playerForm()}<button class="btn" onclick="begin()">Start the mission</button><div class="hint">Tip: Press 1, 2, or 3 to choose, and Enter to continue the story</div>`;
+    }
+
+    const $ = id => document.getElementById(id);
+    let S = null, scr = "start";
+    function show(n) { scr = n;["start", "play", "end"].forEach(x => $(x).hidden = x != n) }
+    function fsLabel() { $("fs").textContent = document.fullscreenElement ? (LANG === "ar" ? "إنهاء ملء الشاشة" : "Exit fullscreen") : (LANG === "ar" ? "⛶ ملء الشاشة" : "⛶ Fullscreen") }
+    function fs() { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen() } catch (e) { } }
+    document.addEventListener("fullscreenchange", fsLabel); fsLabel(); renderStart();
+
+    function start() {
+      S = { id: "c", st: Array(7).fill(null), m: 0, sel: null, opts: [], flags: {}, history: [], visited: [] };
+      $("house").querySelectorAll(".n").forEach(e => e.remove());
+      D.forEach((d, k) => { const e = document.createElement("div"); e.className = "n"; e.id = "n" + k; e.style.left = POS[k][0] + "%"; e.style.top = POS[k][1] + "%"; e.innerHTML = '<div class="ic">' + d[0] + '</div>' + d[1]; $("house").appendChild(e) });
+      show("play"); ask("c");
+    }
+    function ask(id) {
+      S.id = id; S.sel = null; S.visited.push(id);
+      S.opts = SC[id].o.map((o, j) => ({ o, j })).sort(() => Math.random() - .5);
+      render();
+    }
+    const dev = id => OR.indexOf(id[0]);
+    function nextId(id, o) { const n = o[3]; if (n) return n; const extra = { b: "u", u: "e", e: "d", d: "q", q: null }; if (id[0] in extra) return extra[id[0]]; const k = dev(id) + 1; return k < 7 ? OR[k] : null }
+    function applyEffects(effects) {
+      Object.entries(effects).forEach(([k, v]) => S.flags[k] = (S.flags[k] || 0) + v);
+    }
+    function render() {
+      const id = S.id, q = SC[id], en = EN.scenes[id], sel = S.sel, dv = Math.max(0, Math.min(6, dev(id))), fu = id.length > 1;
+      const done = new Set(S.visited.map(x => x[0])).size;
+      $("pb").style.width = done / 11 * 100 + "%"; $("sc").textContent = done; $("brn").textContent = S.history.length; document.querySelectorAll("header .stat")[0].firstChild.textContent = LANG === "ar" ? "المواقف " : "Chapters "; document.querySelectorAll("header .stat")[1].firstChild.textContent = LANG === "ar" ? "اختيارات " : "Decisions ";
+      D.forEach((_, k) => { const e = $("n" + k), v = S.st[k]; e.className = "n" + (v === 2 ? " g" : v === 1 ? " s" : v === 0 ? " x" : "") + (dev(id) == k ? " cur" : ""); e.innerHTML = '<div class="ic">' + D[k][0] + '</div>' + (LANG === "ar" ? D[k][1] : EN.devices[k]) });
+      const title = LANG === "ar" ? q.t : en[0], story = LANG === "ar" ? q.s : en[1], options = LANG === "ar" ? S.opts.map(x => x.o[0]) : S.opts.map(x => en[2][x.j][0]);
+      let h = (fu ? '<div class="alert">' + (LANG === "ar" ? 'حدث شيء غير متوقع...' : 'Something unexpected has happened...') + '</div>' : '') + '<div class="tag">' + (LANG === "ar" ? 'الفصل ' : 'Chapter ') + (done) + (LANG === "ar" ? ' من 11 · ' : ' of 11 · ') + (LANG === "ar" ? D[dv][1] : EN.devices[dv]) + '</div><h2>' + q.i + ' ' + title + '</h2><p class="sc">' + story + '</p>';
+      S.opts.forEach((x, n) => { h += '<button class="opt' + (sel != null ? (n === sel ? ' chosen' : ' disabled-choice') : '') + '"' + (sel != null ? " disabled" : "") + ' onclick="pick(' + n + ')"><span>' + (n + 1) + '</span>' + options[n] + '</button>' });
+      if (sel != null) {
+        const o = S.opts[sel].o, nx = nextId(id, o), consequence = LANG === "ar" ? o[1] : en[2][S.opts[sel].j][1];
+        h += '<div class="fb story"><p>' + consequence + '</p><button class="btn" onclick="next()">' + (nx == null ? (LANG === "ar" ? "تابع إلى النهاية" : "Continue to the ending") : o[3] ? (LANG === "ar" ? "تابع" : "Continue") : (LANG === "ar" ? "الفصل التالي" : "Next chapter")) + '</button></div>';
+      }
+      $("task").innerHTML = h;
+      if (sel != null) $("task").querySelector(".fb").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+
+    function pick(n) {
+      if (S.sel != null) return;
+      S.sel = n;
+      const o = S.opts[n].o;
+      applyEffects(o[2]);
+      S.history.push({ scene: S.id, choice: o[0], consequence: o[1] });
+      if (dev(S.id) >= 0) S.st[dev(S.id)] = 1;
+      render();
+    }
+    function next() { const n = nextId(S.id, S.opts[S.sel].o); n ? ask(n) : end() }
+
+    function endingFor(f) {
+      const risk = (f.exposure || 0) + (f.credentials === 0 ? 2 : 0) + (f.patching === 0 ? 2 : 0) + (f.account === 0 ? 1 : 0);
+      const defense = (f.credentials || 0) + (f.router || 0) + (f.patching || 0) + (f.segmentation || 0) + (f.account || 0) + (f.phishing || 0) + (f.physical || 0);
+      const endings = [
+        ["💥 البيت بقى تحت سيطرة المهاجم", "نقط الضعف اتجمعت فوق بعض، والمهاجم قدر يتحرك بين الحسابات والأجهزة. العيلة محتاجة تفصل الأجهزة المتأثرة، وترجع تأمّن الحسابات، وتظبط إعدادات الشبكة من الأول.", "The Home Under the Attacker's Control", "Several weaknesses accumulated, allowing the attacker to move between accounts and devices. The family will need to isolate affected devices, recover accounts, and rebuild the network settings."],
+        ["⚠️ الاختراق وصل لأكتر من مكان في البيت", "البيت ما خسرش كل حاجة، بس فيه حسابات وأجهزة بقت مكشوفة. المهاجم استغل أكتر من فرصة قبل ما العيلة تاخد بالها.", "A Breach in More Than One Room", "The home has not lost everything, but some accounts or devices are exposed. The attacker exploited more than one opportunity before the family noticed."],
+        ["🏰 البيت المحصّن", "المهاجم ما قدرش يسيطر على البيت. فصل الأجهزة، وتأمين الحسابات، ومراجعة الإعدادات عملوا فرق واضح.", "The Fortified Home", "The attacker could not turn their attempts into control of the home. Device separation, account protection, and careful configuration made a clear difference."],
+        ["🛡️ قدرنا نحتوي الموقف", "البيت اتعرض لمحاولات اختراق، بس أكتر من طبقة حماية قللت تأثيرها. ولسه فيه إعدادات محتاجة مراجعة.", "The Situation Is Contained", "The home faced intrusion attempts, but several layers of protection limited their impact. Some settings still need review."],
+        ["🔎 لسة واخدين بالنا", "مش كل الإعدادات كانت مظبوطة، بس متابعة السجلات والانتباه للتفاصيل ساعدوا العيلة تكتشف النشاط الغريب بدري.", "A Watchful Eye", "Not every setting was ideal, but reviewing logs and noticing details helped the family detect unusual activity early."],
+        ["🌘 ليلة لسه مخلصتش", "القصة خلصت من غير ما المهاجم يسيطر على البيت بالكامل، بس لسه فيه نقط ضعف متعالجتش. والمحاولة الجاية ممكن تبقى مختلفة.", "An Unresolved Night", "The story ends without the attacker gaining full control, but some weaknesses remain. The next attempt could be different."]
+      ];
+      let i = risk >= 9 ? 0 : risk >= 5 ? 1 : defense >= 11 && (f.segmentation || 0) >= 2 && (f.account || 0) >= 2 ? 2 : defense >= 8 ? 3 : (f.visibility || 0) >= 4 ? 4 : 5;
+      return LANG === "ar" ? endings[i].slice(0, 2) : [endings[i][0], endings[i][2]];
+    }
+
+    const lessons = {
+      credentials: "بيانات الدخول: الباسورد الافتراضي أو اللي بتستخدمه في أكتر من حساب بيخلّي تخمينه أسهل. اختار باسورد طويل ومختلف لكل حساب، وغيّره لو شكّيت إنه اتسرّب.",
+      router: "الراوتر: غيّر باسورد الإدارة، وحدّث البرنامج الداخلي، وخلي التحكم عن بُعد للأجهزة الموثوقة بس.",
+      patching: "التحديثات: تحديثات الأجهزة والتطبيقات بتقفل ثغرات معروفة. خطط للتحديث، واتأكد إن عندك طريقة بديلة لتشغيل الأجهزة المهمة لو حصلت مشكلة.",
+      phishing: "Phishing (التصيّد): متثقش في الرسالة لمجرد إن شكلها أو شعارها مألوف. اتأكد من الطلب من التطبيق أو الموقع الرسمي.",
+      segmentation: "تقسيم الشبكة: لما تعمل شبكة للضيوف أو شبكة منفصلة للأجهزة الذكية، بتصعّب على المهاجم إنه ينتقل من جهاز ضعيف لباقي أجهزة العيلة.",
+      account: "حماية الحساب: فعّل التحقق بخطوتين، وراجع الأجهزة اللي فاتحة الحساب وطرق استرجاعه.",
+      physical: "الأمان على أرض الواقع: أجهزة زي الأقفال الذكية لازم يبقى ليها طريقة بديلة وآمنة لو الإنترنت أو التطبيق وقف.",
+      visibility: "المتابعة: راجع سجل الدخول والتنبيهات، بس افتكر إن المتابعة لوحدها مش كفاية؛ لازم تعالج سبب المشكلة كمان."
+    };
+    function end() {
+      const f = S.flags, e = endingFor(f);
+      $("eh").textContent = e[0]; $("ed").textContent = e[1];
+      const lessonSet = LANG === "ar" ? lessons : EN.lessons;
+      let rows = [];
+      Object.keys(lessonSet).forEach(k => { if (f[k] !== undefined) rows.push("<li>" + lessonSet[k] + "</li>") });
+      const trail = S.history.map((x, i) => { const scene = LANG === "ar" ? SC[x.scene].t : EN.scenes[x.scene][0], choice = LANG === "ar" ? x.choice : EN.scenes[x.scene][2][SC[x.scene].o.findIndex(o => o[0] === x.choice)][0], consequence = LANG === "ar" ? x.consequence : EN.scenes[x.scene][2][SC[x.scene].o.findIndex(o => o[0] === x.choice)][1]; return "<li><b>" + (i + 1) + ". " + scene + "</b><br>" + choice + "<br><span style='color:var(--mut)'>" + consequence + "</span></li>" }).join("");
+      $("rc").innerHTML = "<li><b>" + (LANG === "ar" ? "ماذا تعلّمنا من اختياراتك؟" : "What did your decisions teach us?") + "</b><br>" + (LANG === "ar" ? "ده ملخص أمني للي حصل في قصتك، مش تقييم إن كل اختيار كان صح أو غلط." : "This is a security debrief based on your story—not a pass or fail grade for any single choice.") + "</li>" + rows.join("") + "<li><b>" + (LANG === "ar" ? "سجل اختياراتك" : "Your decision history") + "</b></li>" + trail;
+      $("end").querySelector(".btn").textContent = LANG === "ar" ? "اللاعب التالي" : "Next player";
+      renderResultBox();
+      if (!S.saved) { S.saved = true; saveResult(); }
+      show("end");
+    }
+
+    document.addEventListener("keydown", e => {
+      if (scr == "start" && e.key == "Enter") { begin(); return }
+      if (scr != "play") return;
+      const n = parseInt(e.key);
+      if (n >= 1 && n <= 3 && S.sel == null) pick(n - 1);
+      else if (e.key == "Enter" && S.sel != null) { e.preventDefault(); next() }
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>لوحة نتائج CyberKids</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #141d2e;
+      --p2: #1b2740;
+      --line: #2a3856;
+      --txt: #e8eefc;
+      --mut: #93a3c4;
+      --green: #88cc14;
+      --red: #ff4d5e;
+      --amber: #ffb020;
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--txt);
+      font-family: Tahoma, "Segoe UI", system-ui, Arial, sans-serif;
+      min-height: 100vh
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.25rem;
+      direction: ltr
+    }
+
+    .logo b {
+      color: var(--green)
+    }
+
+    header .sp {
+      flex: 1
+    }
+
+    .hb,
+    select {
+      font: inherit;
+      background: var(--p2);
+      color: var(--txt);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer
+    }
+
+    .hb:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      gap: 20px
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2.2rem)
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.3rem
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px
+    }
+
+    .kpi b {
+      display: block;
+      font-size: 2rem;
+      color: var(--green)
+    }
+
+    .kpi span {
+      color: var(--mut)
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      text-align: start;
+      border-bottom: 1px solid var(--line)
+    }
+
+    th {
+      color: var(--mut);
+      font-weight: 600;
+      font-size: .95rem
+    }
+
+    td.rk {
+      font-weight: 700;
+      color: var(--green);
+      width: 4em
+    }
+
+    .wrap {
+      overflow-x: auto
+    }
+
+    .bar {
+      height: 10px;
+      background: var(--p2);
+      border-radius: 99px;
+      overflow: hidden;
+      min-width: 90px;
+      border: 1px solid var(--line)
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--green)
+    }
+
+    .bar i.mid {
+      background: var(--amber)
+    }
+
+    .bar i.lo {
+      background: var(--red)
+    }
+
+    .pc {
+      font-weight: 700;
+      white-space: nowrap
+    }
+
+    .msg {
+      color: var(--mut);
+      padding: 10px 0
+    }
+
+    .err {
+      color: #ffb3bb
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">Cyber<b>Kids</b></div>
+    <span class="sp"></span>
+    <span id="upd" style="color:var(--mut)"></span>
+    <button class="hb" id="refresh"></button>
+    <button class="hb" id="csv"></button>
+    <button class="hb" id="lang">English</button>
+  </header>
+  <main>
+    <h1 id="title"></h1>
+    <div id="status" class="msg"></div>
+    <div class="cards" id="kpis"></div>
+
+    <section class="card">
+      <h2 id="h-groups"></h2>
+      <div class="wrap">
+        <table>
+          <thead id="gh"></thead>
+          <tbody id="gb"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2 id="h-rank" style="margin:0"></h2><span class="sp" style="flex:1"></span>
+        <label id="l-filter" style="color:var(--mut)"></label><select id="filter"></select>
+      </div>
+      <div class="wrap">
+        <table>
+          <thead id="rh"></thead>
+          <tbody id="rb"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ============ SUPABASE SETTINGS — same values as in the game file ============ */
+    const SUPABASE_URL = "https://xbqcyxtkhzjsovygohbg.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_KwlbGcYIF_o2q3N2ALgSAw__NjwynYE";
+    /* ============================================================================= */
+
+    const T = {
+      ar: {
+        title: "📊 نتائج الأطفال", refresh: "تحديث", csv: "تصدير CSV", groups: "متوسط المجموعات", rank: "🏆 ترتيب أفضل القرارات",
+        filter: "المجموعة: ", all: "كل المجموعات", players: "عدد الأطفال", avg: "المتوسط العام", best: "أعلى نتيجة", ngroups: "عدد المجموعات",
+        rank_h: "الترتيب", name: "الاسم", group: "المجموعة", score: "النسبة", avgp: "متوسط المجموعة", bestp: "أعلى نسبة",
+        loading: "جاري التحميل...", empty: "لسه مفيش نتائج.", error: "ماقدرناش نجيب البيانات. راجع إعدادات Supabase والإنترنت.",
+        noconfig: "حط بيانات Supabase (URL و Key) في أعلى ملف السكريبت.", updated: "آخر تحديث: "
+      },
+      en: {
+        title: "📊 Kids' Results", refresh: "Refresh", csv: "Export CSV", groups: "Group averages", rank: "🏆 Best decision-makers",
+        filter: "Group: ", all: "All groups", players: "Players", avg: "Overall average", best: "Top score", ngroups: "Groups",
+        rank_h: "Rank", name: "Name", group: "Group", score: "Score", avgp: "Group average", bestp: "Best score",
+        loading: "Loading...", empty: "No results yet.", error: "Could not load data. Check your Supabase settings and internet.",
+        noconfig: "Add your Supabase URL and Key at the top of this file's script.", updated: "Last updated: "
+      }
+    };
+    let LANG = "ar", BOARD = [], GROUPS = [], FILTER = "";
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const cls = p => p >= 80 ? "" : p >= 50 ? "mid" : "lo";
+    const medal = r => r <= 3 ? ["🥇", "🥈", "🥉"][r - 1] : "#" + r;
+    const H = { apikey: SUPABASE_KEY };
+    const READY = !SUPABASE_URL.includes("YOUR-PROJECT") && !SUPABASE_KEY.includes("YOUR-ANON");
+
+    async function get(path) {
+      const r = await fetch(SUPABASE_URL + "/rest/v1/" + path, { headers: H });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }
+    async function load() {
+      const t = T[LANG];
+      if (!READY) { $("status").textContent = t.noconfig; $("status").className = "msg err"; return }
+      $("status").className = "msg"; $("status").textContent = t.loading;
+      try {
+        [BOARD, GROUPS] = await Promise.all([
+          get("leaderboard?select=rank,player_name,group_name,percentage&order=rank.asc,player_name.asc&limit=5000"),
+          get("group_stats?select=group_name,players,avg_percentage,best_percentage&order=avg_percentage.desc&limit=500")
+        ]);
+        $("status").textContent = "";
+        $("upd").textContent = t.updated + new Date().toLocaleTimeString();
+        draw();
+      } catch (e) { console.error(e); $("status").className = "msg err"; $("status").textContent = t.error }
+    }
+    function bar(p) { return '<div class="bar"><i class="' + cls(p) + '" style="width:' + Math.max(0, Math.min(100, p)) + '%"></i></div>' }
+    function draw() {
+      const t = T[LANG];
+      $("title").textContent = t.title; $("refresh").textContent = t.refresh; $("csv").textContent = t.csv;
+      $("h-groups").textContent = t.groups; $("h-rank").textContent = t.rank; $("l-filter").textContent = t.filter;
+      // filter dropdown
+      const names = [...new Set(BOARD.map(x => x.group_name))].sort((a, b) => a.localeCompare(b));
+      $("filter").innerHTML = '<option value="">' + t.all + '</option>' + names.map(n => '<option value="' + esc(n) + '"' + (n === FILTER ? ' selected' : '') + '>' + esc(n) + '</option>').join("");
+      // KPIs
+      const avg = BOARD.length ? Math.round(BOARD.reduce((s, x) => s + Number(x.percentage), 0) / BOARD.length * 10) / 10 : 0;
+      const best = BOARD.length ? Math.max(...BOARD.map(x => Number(x.percentage))) : 0;
+      const k = [[BOARD.length, t.players], [avg + "%", t.avg], [best + "%", t.best], [GROUPS.length, t.ngroups]];
+      $("kpis").innerHTML = k.map(x => '<div class="card kpi"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join("");
+      // group table
+      $("gh").innerHTML = '<tr><th>' + t.group + '</th><th>' + t.players + '</th><th>' + t.avgp + '</th><th></th><th>' + t.bestp + '</th></tr>';
+      $("gb").innerHTML = GROUPS.length ? GROUPS.map(g => '<tr><td>' + esc(g.group_name) + '</td><td>' + g.players + '</td><td class="pc">' + g.avg_percentage + '%</td><td style="width:30%">' + bar(Number(g.avg_percentage)) + '</td><td>' + g.best_percentage + '%</td></tr>').join("") : '<tr><td colspan="5" class="msg">' + t.empty + '</td></tr>';
+      // ranking table
+      const rows = FILTER ? BOARD.filter(x => x.group_name === FILTER) : BOARD;
+      $("rh").innerHTML = '<tr><th>' + t.rank_h + '</th><th>' + t.name + '</th><th>' + t.group + '</th><th>' + t.score + '</th><th></th></tr>';
+      $("rb").innerHTML = rows.length ? rows.map(x => '<tr><td class="rk">' + medal(x.rank) + '</td><td>' + esc(x.player_name) + '</td><td>' + esc(x.group_name) + '</td><td class="pc">' + x.percentage + '%</td><td style="width:30%">' + bar(Number(x.percentage)) + '</td></tr>').join("") : '<tr><td colspan="5" class="msg">' + t.empty + '</td></tr>';
+    }
+    function exportCsv() {
+      const q = v => '"' + String(v).replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"';   // also blocks spreadsheet formula injection
+      const rows = [["rank", "name", "group", "percentage"]].concat(BOARD.map(x => [x.rank, x.player_name, x.group_name, x.percentage]));
+      const blob = new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "cyberkids_results.csv"; a.click(); URL.revokeObjectURL(a.href);
+    }
+    $("refresh").onclick = load;
+    $("csv").onclick = exportCsv;
+    $("filter").onchange = e => { FILTER = e.target.value; draw() };
+    $("lang").onclick = () => { LANG = LANG === "ar" ? "en" : "ar"; document.documentElement.lang = LANG; document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr"; $("lang").textContent = LANG === "ar" ? "English" : "العربية"; draw() };
+    draw(); load(); setInterval(load, 20000);
+  </script>
+</body>
+
+</html>
